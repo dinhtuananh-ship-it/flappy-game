@@ -29,8 +29,8 @@ const bird = {
     velocity: 0,
 
     // Giữ cảm giác chơi cũ
-    gravity: 0.2,
-    jumpForce: -5
+    gravity: 0.1,
+    jumpForce: -3
 };
 
 resizeCanvas();
@@ -43,7 +43,7 @@ let lastTime = 0;
 
 const PIPE_WIDTH = 80;
 const GAP = 220;
-const PIPE_SPEED = 5;
+const PIPE_SPEED = 4;
 
 function resetGame() {
 
