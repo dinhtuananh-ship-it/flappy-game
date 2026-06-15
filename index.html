@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flappy Clone</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="game-container">
+
+    <div id="hud">
+        <div id="score">0</div>
+        <div id="best-score">Best: 0</div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="game-over" class="hidden">
+        <h1>Game Over</h1>
+        <p id="final-score"></p>
+        <button id="restartBtn">Chơi lại</button>
+    </div>
+
+</div>
+
+<script src="js/game.js"></script>
+
+</body>
+</html> 
