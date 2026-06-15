@@ -7,9 +7,9 @@ let height;
 function resizeCanvas() {
     width = canvas.width = window.innerWidth;
     height = canvas.height = window.innerHeight;
-}
 
-resizeCanvas();
+    bird.x = width * 0.25;
+}
 
 window.addEventListener("resize", resizeCanvas);
 
@@ -27,18 +27,23 @@ const bird = {
     y: 300,
     radius: 20,
     velocity: 0,
-    gravity: 0.18,
-    jumpForce: -7
+
+    // Giữ cảm giác chơi cũ
+    gravity: 0.2,
+    jumpForce: -5
 };
+
+resizeCanvas();
 
 let pipes = [];
 let score = 0;
 let gameRunning = true;
 let pipeTimer = 0;
+let lastTime = 0;
 
 const PIPE_WIDTH = 80;
 const GAP = 220;
-const PIPE_SPEED = 3;
+const PIPE_SPEED = 5;
 
 function resetGame() {
 
@@ -48,12 +53,12 @@ function resetGame() {
     pipes = [];
 
     score = 0;
-
     scoreElement.textContent = score;
 
-    gameRunning = true;
-
     pipeTimer = 0;
+    lastTime = 0;
+
+    gameRunning = true;
 
     gameOverPanel.classList.add("hidden");
 
@@ -74,7 +79,6 @@ document.addEventListener("keydown", e => {
 });
 
 canvas.addEventListener("touchstart", flap);
-
 canvas.addEventListener("mousedown", flap);
 
 restartBtn.addEventListener("click", resetGame);
@@ -90,14 +94,16 @@ function createPipe() {
     pipes.push({
         x: width,
         topHeight,
-        scored:false
+        scored: false
     });
 }
 
-function updateBird() {
+function updateBird(deltaTime) {
 
-    bird.velocity += bird.gravity;
-    bird.y += bird.velocity;
+    const factor = deltaTime / 16.67;
+
+    bird.velocity += bird.gravity * factor;
+    bird.y += bird.velocity * factor;
 
     if (bird.y + bird.radius >= height) {
         endGame();
@@ -105,14 +111,17 @@ function updateBird() {
 
     if (bird.y - bird.radius <= 0) {
         bird.y = bird.radius;
+        bird.velocity = 0;
     }
 }
 
-function updatePipes() {
+function updatePipes(deltaTime) {
 
-    pipeTimer++;
+    const factor = deltaTime / 16.67;
 
-    if (pipeTimer > 100) {
+    pipeTimer += factor;
+
+    if (pipeTimer >= 100) {
         createPipe();
         pipeTimer = 0;
     }
@@ -121,7 +130,7 @@ function updatePipes() {
 
         const pipe = pipes[i];
 
-        pipe.x -= PIPE_SPEED;
+        pipe.x -= PIPE_SPEED * factor;
 
         if (
             !pipe.scored &&
@@ -148,7 +157,7 @@ function updatePipes() {
         }
 
         if (pipe.x + PIPE_WIDTH < 0) {
-            pipes.splice(i,1);
+            pipes.splice(i, 1);
         }
     }
 }
@@ -156,6 +165,7 @@ function updatePipes() {
 function drawBird() {
 
     ctx.beginPath();
+
     ctx.arc(
         bird.x,
         bird.y,
@@ -207,12 +217,10 @@ function drawGround() {
 
 function draw() {
 
-    ctx.clearRect(0,0,width,height);
+    ctx.clearRect(0, 0, width, height);
 
     drawBird();
-
     drawPipes();
-
     drawGround();
 }
 
@@ -239,13 +247,23 @@ function endGame() {
     gameOverPanel.classList.remove("hidden");
 }
 
-function gameLoop() {
+function gameLoop(timestamp) {
 
     if (!gameRunning) return;
 
-    updateBird();
+    if (!lastTime) {
+        lastTime = timestamp;
+    }
 
-    updatePipes();
+    const deltaTime = Math.min(
+        timestamp - lastTime,
+        32
+    );
+
+    lastTime = timestamp;
+
+    updateBird(deltaTime);
+    updatePipes(deltaTime);
 
     draw();
 
