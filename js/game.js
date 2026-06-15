@@ -29,7 +29,7 @@ const bird = {
     velocity: 0,
 
     // Giữ cảm giác chơi cũ
-    gravity: 0.1,
+    gravity: 0.2,
     jumpForce: -3
 };
 
